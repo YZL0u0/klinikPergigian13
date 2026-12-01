@@ -18,9 +18,21 @@ if ($ext=="txt"){
 
         if(mysqli_num_rows($result)==1){
             fclose($file_open);
-            echo '<script>alert("Kod servis '.$kod.' sudah wujud!");
-            window.location="servis.php";
-            </script>';
+            echo '<script>
+            const dropdown = document.querySelector(".gtranslate_wrapper select");
+            const language = dropdown
+                ? dropdown.value.split("|").pop()
+                : (localStorage.getItem("selectedLanguage") || "ms");
+
+            const messages = {
+                ms: "Kod servis '.$kod.' sudah wujud!",
+                en: "Service code '.$kod.' already exists!",
+                "zh-CN": "服务代码 '.$kod.' 已经存在！"
+            };
+
+            alert(messages[language] || messages.ms);
+            window.location = "servis.php";
+        </script>';
             exit();
         }
         $sql="INSERT INTO servis
@@ -36,7 +48,7 @@ if ($ext=="txt"){
             : (localStorage.getItem("selectedLanguage") || "ms");
 
         const messages = {
-            ms: "Servis baharu berjaya disimpan.",
+            ms: "Servis baharu berjaya disimpan!",
             en: "New service successfully saved!",
             "zh-CN": "新服务已成功保存！"
         };
