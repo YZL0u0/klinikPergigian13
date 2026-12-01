@@ -63,9 +63,35 @@
                 color: #54CBB9;
                 border: 2px solid #54CBB9;
             }
+            .gtranslate_wrapper {
+                position: absolute;
+                top: 25px;
+                right: 20px;
+            }
+            .gtranslate_wrapper select {
+                background: rgba(22, 242, 253, 0.44);
+                color: #101C2B;
+                border: 1px solid rgba(227, 244, 255, 0.33);
+                border-radius: 8px;
+                padding: 8px 14px;
+                cursor: pointer;
+                font-size: 13px;
+                box-sizing: border-box;
+            }
+            .gtranslate_wrapper select option {
+                background-color: rgba(22, 242, 253, 0.44);
+                color: #101C2B;
+            }
+
+/* Currently selected language */
+            .gtranslate_wrapper select option:checked {
+                background-color: #51C8B5;
+                color: white;
+            }
         </style>
     </head>
     <body>
+        <div class="gtranslate_wrapper"></div>
         <div id="main-container">
             <img src="images/logo.png" width="300" height="200">
             <h2 id="teks-tajuk">Sistem Janji Temu</h2>
@@ -88,4 +114,15 @@
         include "footer.php";
         ?>
     </body>
+    <script>
+    
+    window.gtranslateSettings = {
+        "default_language": "ms",
+        "languages": ["ms", "en","zh-CN"],
+        "wrapper_selector": ".gtranslate_wrapper"
+    }
+    </script>
+    <script src="https://cdn.gtranslate.net/widgets/latest/dropdown.js"
+    defer></script>
+
 </html>

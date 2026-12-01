@@ -145,7 +145,7 @@ include "db_conn.php";
 
                         <?php
                         if ($_SESSION['peranan']=="admin"){
-                            echo "<td>".$row['nama_pesakit']."</td>";
+                            echo "<td><span class='notranslate' translate='no'>".$row['nama_pesakit']."</span></td>";
                         } ?>
                         <td style="text-align: center;">
                             <a href="padam.php?no=<?php echo $row['no_janjitemu']; ?>"

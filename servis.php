@@ -71,8 +71,16 @@ if (mysqli_num_rows($result)> 0){
             data-ms="Bil"
             data-en="No."
             data-zh="序号">Bil</th>
-            <th>Kod</th>
-            <th>Nama</th>
+            <th class="bil-header notranslate"
+            translate="no"
+            data-ms="Kod"
+            data-en="Service Code"
+            data-zh="服务代码">Kod</th>
+            <th class="bil-header notranslate"
+            translate="no"
+            data-ms="Nama"
+            data-en="Service Name"
+            data-zh="服务名称">Nama</th>
             <th>Harga</th>
             
             <?php 
@@ -100,7 +108,7 @@ if (mysqli_num_rows($result)> 0){
                             <img src='images/edit.png'width='23' height='23'title ='Edit'>
                         </a>
                         <a href ="padam_servis.php?kod=<?php echo $row['kod_servis']; ?>"
-                            onclick="return confirm('Adakah anda pasti mahu memadam servis ini?');">
+                            onclick="return confirmDelete2();">
                             <img src='images/delete.png' width='23' height ='23' title='Padam'>
                         </a>
                     </td> 

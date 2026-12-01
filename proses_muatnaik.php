@@ -29,14 +29,37 @@ if ($ext=="txt"){
                 mysqli_query($conn,$sql);
     }
     fclose($file_open);
-    echo '<script>alert("Servis baharu berjaya disimpan.");
-    window.location="servis.php";
+    echo '<script>
+        const dropdown = document.querySelector(".gtranslate_wrapper select");
+        const language = dropdown
+            ? dropdown.value.split("|").pop()
+            : (localStorage.getItem("selectedLanguage") || "ms");
+
+        const messages = {
+            ms: "Servis baharu berjaya disimpan.",
+            en: "New service successfully saved!",
+            "zh-CN": "新服务已成功保存！"
+        };
+
+        alert(messages[language] || messages.ms);
+        window.location = "servis.php";
     </script>';
 }
 else{
-    echo '<script>alert("Pilih fail .txt sahaja");
-    window.location="servis.php";
-    </script>';
-}
+echo '<script>
+    const dropdown = document.querySelector(".gtranslate_wrapper select");
+    const language = dropdown
+        ? dropdown.value.split("|").pop()
+        : (localStorage.getItem("selectedLanguage") || "ms");
+
+    const messages = {
+        ms: "Pilih fail .txt sahaja",
+        en: "Please select .txt files only.",
+        "zh-CN": "请只选择 .txt 文件。"
+    };
+
+    alert(messages[language] || messages.ms);
+    window.location = "servis.php";
+</script>';}
 mysqli_close($conn);
 ?>

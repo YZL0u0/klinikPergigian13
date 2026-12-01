@@ -215,24 +215,6 @@ function updateServiceNames() {
 
     });
 }
-function showTranslatedPage() {
-
-    const dropdown = document.querySelector(
-        ".gtranslate_wrapper select"
-    );
-
-    if (!dropdown) return;
-
-    const selectedLanguage = dropdown.value.split("|").pop();
-
-    if (selectedLanguage === "ms" ||
-        selectedLanguage === localStorage.getItem("selectedLanguage")) {
-
-        updateServiceNames();
-
-        document.documentElement.classList.remove("translating");
-    }
-}
 function updateBilHeader() {
 
     const dropdown = document.querySelector(
@@ -283,6 +265,32 @@ function updateNavLinks() {
 
     });
 }
+function updateSubmitButtons() {
+
+    const dropdown = document.querySelector(
+        ".gtranslate_wrapper select"
+    );
+
+    if (!dropdown) return;
+
+    const language = dropdown.value.split("|").pop();
+
+    document.querySelectorAll("input[data-ms]").forEach(element => {
+
+        if (language === "en") {
+            element.value = element.dataset.en;
+        }
+
+        else if (language === "zh-CN") {
+            element.value = element.dataset.zh;
+        }
+
+        else {
+            element.value = element.dataset.ms;
+        }
+
+    });
+}
 function confirmDelete() {
 
     const dropdown = document.querySelector(
@@ -301,6 +309,24 @@ function confirmDelete() {
 
     return confirm(messages[language] || messages.ms);
 }
+function confirmDelete2() {
+
+    const dropdown = document.querySelector(
+        ".gtranslate_wrapper select"
+    );
+
+    const language = dropdown
+        ? dropdown.value.split("|").pop()
+        : "ms";
+
+    const messages = {
+        ms: "Adakah anda pasti mahu memadam servis ini?",
+        en: "Are you sure you want to delete this service?",
+        "zh-CN": "确定要删除这项服务吗？"
+    };
+
+    return confirm(messages[language] || messages.ms);
+}
 // Detect language changes
 document.addEventListener("change", function(event) {
 
@@ -313,6 +339,7 @@ document.addEventListener("change", function(event) {
         updateServiceNames();
         updateBilHeader();
         updateNavLinks();
+        updateSubmitButtons();
     }
 
 });
@@ -322,6 +349,7 @@ document.addEventListener("DOMContentLoaded", function() {
     updateServiceNames();
     updateBilHeader();
     updateNavLinks();
+    updateSubmitButtons();
 });
 </script>
 

@@ -14,9 +14,21 @@ $semak="SELECT * FROM janjitemu WHERE no_telefon ='$notel'
 $data = mysqli_query($conn,$semak);
 
 if (mysqli_num_rows($data)>0){
-    echo '<script>alert("Anda sudah membuat janji temu pada tarikh dan masa yang sama!");
-    window.location="borang_temu.php"; </script>';
-}
+    echo '<script>
+        const dropdown = document.querySelector(".gtranslate_wrapper select");
+        const language = dropdown
+            ? dropdown.value.split("|").pop()
+            : (localStorage.getItem("selectedLanguage") || "ms");
+
+        const messages = {
+            ms: "Anda sudah membuat janji temu pada tarikh dan masa yang sama!",
+            en: "You have already made an appointment for the same date and time!",
+            "zh-CN": "您已经预约了相同日期和时间的时段！"
+        };
+
+        alert(messages[language] || messages.ms);
+        window.location = "borang_temu.php";
+    </script>';}
 else{
     $sql= "INSERT INTO janjitemu 
            (tarikh_temu, masa_temu, no_telefon) VALUES
@@ -30,9 +42,23 @@ else{
         mysqli_query($conn,$sql_servis);   
     }
     $no_janjitemu = "JT".str_pad($no_janjitemu,3,"0",STR_PAD_LEFT);
-    echo '<script>alert("Janji temu berjaya disimpan.\nNo Janji Temu : '.$no_janjitemu.'");
-               window.location="senarai.php";
-            </script>';
+        echo '<script>
+        const dropdown = document.querySelector(".gtranslate_wrapper select");
+        const language = dropdown
+            ? dropdown.value.split("|").pop()
+            : (localStorage.getItem("selectedLanguage") || "ms");
+
+        const appointmentNo = ' . json_encode($no_janjitemu) . ';
+
+        const messages = {
+            ms: "Janji temu berjaya disimpan.\\nNo Janji Temu : " + appointmentNo,
+            en: "Appointment successfully saved.\\nAppointment No. : " + appointmentNo,
+            "zh-CN": "预约已成功保存。\\n预约编号：" + appointmentNo
+        };
+
+        alert(messages[language] || messages.ms);
+        window.location = "senarai.php";
+    </script>';
 }
 mysqli_close($conn);
 ?>

@@ -124,7 +124,7 @@ button {
 }
 </style>
 <header id="top-bar">
-    <h1 id="logo-teks" class="notranslate">KLINIK PERGIGIAN 13</h1>
+    <h1 id="logo-teks">KLINIK PERGIGIAN 13</h1>
     <div id="nama" class="notranslate">
     <button id="themeToggle">
     🌙 Dark Mode

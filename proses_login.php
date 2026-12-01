@@ -9,15 +9,39 @@ if (isset($_POST['btnLogA'])){
         $_SESSION['peranan']="admin";
         $_SESSION['login']=$logid;
         $_SESSION['nama']="Admin";
-    echo '<script>alert("Selamat datang Admin");
-             window.location.href="utama.php";
+    echo '<script>
+        const dropdown = document.querySelector(".gtranslate_wrapper select");
+        const language = dropdown
+            ? dropdown.value.split("|").pop()
+            : (localStorage.getItem("selectedLanguage") || "ms");
+
+        const messages = {
+            ms: "Selamat datang Admin",
+            en: "Welcome Admin",
+            "zh-CN": "欢迎 Admin"
+        };
+
+        alert(messages[language] || messages.ms);
+        window.location.href = "utama.php";
         </script>';
-    exit();
+        exit();
     }
     else{
-        echo '<script>alert("Login ID atau Kata Laluan SALAH!!");
-            window.location.href="log_admin.php";
-         </script>';
+        echo '<script>
+            const dropdown = document.querySelector(".gtranslate_wrapper select");
+            const language = dropdown
+                ? dropdown.value.split("|").pop()
+                : (localStorage.getItem("selectedLanguage") || "ms");
+
+            const messages = {
+                ms: "LOGIN ID atau Kata Laluan SALAH!!",
+                en: "INCORRECT LOGIN ID or Password!!",
+                "zh-CN": "登入id或密码错误！！"
+            };
+
+            alert(messages[language] || messages.ms);
+            window.location.href = "index.php";
+        </script>';
          exit();
     }
 }
@@ -30,14 +54,41 @@ elseif(isset($_POST['btnLog'])){
         $_SESSION['peranan']="pesakit";
         $_SESSION['notel']=$data['no_telefon'];
         $_SESSION['nama']=$data['nama_pesakit'];
-        echo '<script>alert("Selamat datang '.$_SESSION['nama'].'");
-             window.location.href="utama.php";</script>';
+        echo '<script>
+        const dropdown = document.querySelector(".gtranslate_wrapper select");
+        const language = dropdown
+            ? dropdown.value.split("|").pop()
+            : (localStorage.getItem("selectedLanguage") || "ms");
+
+        const name = ' . json_encode($_SESSION['nama']) . ';
+
+        const messages = {
+            ms: "Selamat datang " + name,
+            en: "Welcome " + name,
+            "zh-CN": "欢迎 " + name
+        };
+
+        alert(messages[language] || messages.ms);
+        window.location.href = "utama.php";
+        </script>';
         exit();
     }
     else{
-        echo '<script>alert("No Telefon SALAH!!");
-             window.location.href="index.php";</script>';
+        echo '<script>
+            const dropdown = document.querySelector(".gtranslate_wrapper select");
+            const language = dropdown
+                ? dropdown.value.split("|").pop()
+                : (localStorage.getItem("selectedLanguage") || "ms");
+
+            const messages = {
+                ms: "No Telefon SALAH!!",
+                en: "Incorrect phone number!!",
+                "zh-CN": "电话号码错误！！"
+            };
+
+            alert(messages[language] || messages.ms);
+            window.location.href = "index.php";
+        </script>';
     }
-}
-mysqli_close($conn);
+mysqli_close($conn);}
 ?>

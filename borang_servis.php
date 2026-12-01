@@ -58,12 +58,20 @@ include "nav.php";
         <form action="proses_servis.php" method="post">
             <table>
                 <tr>
-                    <td>Kod</td>
+                    <td class="bil-header notranslate"
+                    translate="no"
+                    data-ms="Kod"
+                    data-en="Service Code"
+                    data-zh="服务代码">Kod</td>
                     <td>:</td>
                     <td><input type="text" name="kod" required></td>
                 </tr>
                 <tr>
-                    <td>Nama</td>
+                    <td class="bil-header notranslate"
+                    translate="no"
+                    data-ms="Nama"
+                    data-en="Service Name"
+                    data-zh="服务名称">Nama</td>
                     <td>:</td>
                     <td><input type="text" name="nama" required></td>
                 </tr>
@@ -73,7 +81,15 @@ include "nav.php";
                     <td><input type="text" name="harga" required></td>
                 </tr>
                 <tr>
-                    <td colspan="3" align="center"><input type="submit" value="SIMPAN"></td>
+                    <td colspan="3" align="center">
+                    <input type="submit"
+                    class="notranslate"
+                    translate="no"
+                    data-ms="SIMPAN"
+                    data-en="SAVE"
+                    data-zh="保存"
+                    value="SIMPAN">
+                    </td>
                 </tr>
             </table>
         </form>

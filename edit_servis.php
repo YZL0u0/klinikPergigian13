@@ -1,7 +1,7 @@
 <?php
 include "header.php";
 include "nav.php";
-include "db_conn.php"
+include "db_conn.php";
 ?>
 <head>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -61,10 +61,27 @@ include "db_conn.php"
             SET nama_servis='".$_POST["nama"]."',
             harga_servis='".$_POST["harga"]."'
             WHERE kod_servis='$kod'";
-        if (mysqli_query($conn,$query)){
-            echo '<script>alert("Berjaya Kemaskini Servis!");
-                window.location.href="servis.php";
-                </script>';
+    if (mysqli_query($conn,$query)) {
+
+        echo '<script>
+                const dropdown = document.querySelector(
+                ".gtranslate_wrapper select"
+                );
+
+            const language = dropdown
+                ? dropdown.value.split("|").pop()
+                : (localStorage.getItem("selectedLanguage") || "ms");
+
+            const messages = {
+                ms: "Berjaya Kemaskini Servis!",
+                en: "Service Updated Successfully!",
+                "zh-CN": "服务更新成功！"
+                };
+
+            alert(messages[language] || messages.ms);
+
+            window.location.href = "servis.php";
+            </script>';
         }else{
             echo "Error ; " . mysqli_error($conn);     
         }
