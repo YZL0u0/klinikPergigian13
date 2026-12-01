@@ -68,8 +68,16 @@
             data-ms="Utama"
             data-en="Home"
             data-zh="主页">Utama</a>|
-             <a href="servis.php">Servis</a>|
-             <a href="senarai.php">Senarai Janji Temu</a>
+             <a href="servis.php" class="nav-translation notranslate"
+            translate="no"
+            data-ms="Servis"
+            data-en="Service"
+            data-zh="服务">>Servis</a>|
+             <a href="senarai.php" class="nav-translation notranslate"
+            translate="no"
+            data-ms="Senarai JanJi Temu"
+            data-en="Appointment List"
+            data-zh="预约名单">>Senarai Janji Temu</a>
              <?php
         }
         else{ ?>
@@ -78,9 +86,21 @@
             data-ms="Utama"
             data-en="Home"
             data-zh="主页">Utama</a>|
-             <a href="servis.php">Servis</a>|
-             <a href="borang_temu.php">Borang Janji Temu</a>|
-             <a href="senarai.php">Senarai Janji Temu</a>
+             <a href="servis.php" class="nav-translation notranslate"
+            translate="no"
+            data-ms="Servis"
+            data-en="Service"
+            data-zh="服务">Servis</a>|
+             <a href="borang_temu.php" class="nav-translation notranslate"
+            translate="no"
+            data-ms="Borang Janji Temu"
+            data-en="Appointment Form"
+            data-zh="预约表格">Borang Janji Temu</a>|
+             <a href="senarai.php" class="nav-translation notranslate"
+            translate="no"
+            data-ms="Senarai JanJi Temu"
+            data-en="Appointment List"
+            data-zh="预约名单">Senarai Janji Temu</a>
         <?php } ?>
      </div>
 </h3>
@@ -327,6 +347,15 @@ function confirmDelete2() {
 
     return confirm(messages[language] || messages.ms);
 }
+// Save and restore selected Google Translate language
+
+function applyCustomTranslations() {
+    updateServiceNames();
+    updateBilHeader();
+    updateNavLinks();
+    updateSubmitButtons();
+}
+
 // Detect language changes
 document.addEventListener("change", function(event) {
 
@@ -334,22 +363,71 @@ document.addEventListener("change", function(event) {
 
         const language = event.target.value.split("|").pop();
 
+        // Save only the selected language
         localStorage.setItem("selectedLanguage", language);
 
-        updateServiceNames();
-        updateBilHeader();
-        updateNavLinks();
-        updateSubmitButtons();
+        applyCustomTranslations();
     }
 
 });
 
-// Run when the page loads
+function restoreLanguage() {
+
+    const select = document.querySelector(
+        ".gtranslate_wrapper select"
+    );
+
+    if (!select) return false;
+
+    const savedLang = localStorage.getItem("selectedLanguage");
+
+    if (savedLang) {
+
+        const matchingOption = Array.from(select.options).find(option =>
+            option.value.split("|").pop() === savedLang
+        );
+
+        if (matchingOption) {
+
+            select.value = matchingOption.value;
+
+            // Trigger Google Translate
+            select.dispatchEvent(new Event("change", {
+                bubbles: true
+            }));
+
+            applyCustomTranslations();
+        }
+
+    } else {
+        applyCustomTranslations();
+    }
+
+    return true;
+}
+
+// Wait for GTranslate to create its dropdown
 document.addEventListener("DOMContentLoaded", function() {
-    updateServiceNames();
-    updateBilHeader();
-    updateNavLinks();
-    updateSubmitButtons();
+
+    const wrapper = document.querySelector(".gtranslate_wrapper");
+
+    if (!wrapper) return;
+
+    if (restoreLanguage()) return;
+
+    const observer = new MutationObserver(function() {
+
+        if (restoreLanguage()) {
+            observer.disconnect();
+        }
+
+    });
+
+    observer.observe(wrapper, {
+        childList: true,
+        subtree: true
+    });
+
 });
 </script>
 
