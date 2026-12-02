@@ -6,5 +6,4 @@ S08,Pembersihan Mendalam (per Quadrant),100-300
 S11, Pendakap Gigi,3500-8000
 S12,Gigi Palsu,500-3000
 S13, Cabut Gigi (Mudah),80-250
-S14,Cabut Gigi Melalui Pembedahan （Gigi Bongsu),800-2000
-S15,Implan Gigi,3500-12000
+

@@ -97,9 +97,12 @@ $customTranslations = [
 ];
 ?>
 <head>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Poppins:ital@1&display=swap" rel="stylesheet">
+    <link rel="preconnect" 
+    href="https://fonts.googleapis.com">
+<link rel="preconnect" 
+href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+
+One&family=Poppins:ital@1&display=swap" rel="stylesheet">
 </head>
 <style>
      .lilita-one-regular {
@@ -139,7 +142,9 @@ $customTranslations = [
 </style>
 
 <main>
-    <div id="tajuk" class="lilita-one-regular" style="font-size: 25px">Senarai Janji Temu</div><br><br>
+    <div id="tajuk" class="lilita-one-regular" 
+    style="font-size: 25px">Senarai Janji Temu</div>
+    <br><br>
     <form action="" method="post">
         <center><select name="kategori">
             <option>- Pilih Carian -</option>
@@ -157,19 +162,24 @@ $customTranslations = [
             janjitemu.masa_temu,
             janjitemu.no_telefon,
             pesakit.nama_pesakit,
-            GROUP_CONCAT(servis.harga_servis SEPARATOR '<br>') AS harga,
+            GROUP_CONCAT(servis.harga_servis 
+            SEPARATOR '<br>') AS harga,
             GROUP_CONCAT(
-                CONCAT(servis.kod_servis, '::', servis.nama_servis)
+                CONCAT(servis.kod_servis,
+                 '::', servis.nama_servis)
                 ORDER BY servis.kod_servis
                 SEPARATOR '|||'
             ) AS servis_items
           FROM janjitemu
           JOIN janjitemu_servis
-                ON janjitemu.no_janjitemu = janjitemu_servis.no_janjitemu
+                ON janjitemu.no_janjitemu 
+                = janjitemu_servis.no_janjitemu
           JOIN servis
-                ON janjitemu_servis.kod_servis = servis.kod_servis
+                ON janjitemu_servis.kod_servis 
+                = servis.kod_servis
           JOIN pesakit
-                ON janjitemu.no_telefon = pesakit.no_telefon";
+                ON janjitemu.no_telefon 
+                = pesakit.no_telefon";
     
     $conditions = [];
 $params = [];
@@ -182,14 +192,16 @@ if ($_SESSION['peranan'] == "pesakit") {
 }
 
 // 2. Proses carian
-if (isset($_POST['cari']) && !empty(trim($_POST['carian'] ?? ''))) {
+if (isset($_POST['cari']) 
+    && !empty(trim($_POST['carian'] ?? ''))) {
 
     $carian = trim($_POST['carian']);
 
     // Carian berdasarkan tarikh
     if ($_POST['kategori'] == "tarikh") {
 
-        $conditions[] = "janjitemu.tarikh_temu LIKE ?";
+        $conditions[] 
+        = "janjitemu.tarikh_temu LIKE ?";
         $params[] = "%" . $carian . "%";
 
     }
@@ -198,17 +210,20 @@ if (isset($_POST['cari']) && !empty(trim($_POST['carian'] ?? ''))) {
     else if ($_POST['kategori'] == "servis") {
 
         // Cari nama servis dalam Bahasa Melayu
-        $serviceConditions = ["servis.nama_servis LIKE ?"];
+        $serviceConditions 
+        = ["servis.nama_servis LIKE ?"];
         $serviceParams = ["%" . $carian . "%"];
 
         // Semak perkataan dalam English dan Chinese
         $matchedCodes = [];
 
-        foreach ($customTranslations as $kod => $bahasa) {
+        foreach ($customTranslations 
+        as $kod => $bahasa) {
 
             foreach ($bahasa as $perkataan) {
 
-                if (mb_stripos($perkataan, $carian) !== false) {
+                if (mb_stripos($perkataan, $carian)
+                     !== false) {
 
                     $matchedCodes[] = $kod;
                     break;
@@ -226,7 +241,8 @@ if (isset($_POST['cari']) && !empty(trim($_POST['carian'] ?? ''))) {
             );
 
             $serviceConditions[] =
-                "janjitemu_servis.kod_servis IN ($placeholders)";
+                "janjitemu_servis.kod_servis 
+                IN ($placeholders)";
 
             foreach ($matchedCodes as $kod) {
                 $serviceParams[] = $kod;
@@ -234,7 +250,8 @@ if (isset($_POST['cari']) && !empty(trim($_POST['carian'] ?? ''))) {
         }
 
         // Gabungkan semua syarat carian servis
-        $conditions[] = "(" . implode(" OR ", $serviceConditions) . ")";
+        $conditions[] = "(" . implode(" OR ", 
+        $serviceConditions) . ")";
 
         $params = array_merge($params, $serviceParams);
     }
@@ -262,52 +279,53 @@ $result = mysqli_stmt_get_result($stmt);
         ?>
         <br>
         <table>
-            <tr>
-                <th width='80'>No. Janji Temu</th>
-                <th width='100'>Tarikh / Masa</th>
-                <th width='250'>Servis</th>
-                <th width='100'>Harga</th>
+        <tr>
+            <th width='80'>No. Janji Temu</th>
+            <th width='100'>Tarikh / Masa</th>
+            <th width='250'>Servis</th>
+            <th width='100'>Harga</th>
 
-                <?php if ($_SESSION['peranan']=="admin"){
-                    echo "<th>Nama Pesakit</th>";
-                } ?>
-                <th>Tindakan</th>
-            </tr>
-            <?php
-                while ($row=mysqli_fetch_assoc($result)){
-                    $no_janjitemu = "JT".str_pad($row['no_janjitemu'],3,"0",STR_PAD_LEFT);
-                    ?>
-                    <tr>
-                        <td><?php echo $no_janjitemu; ?></td>
-                        <td><?php echo $row['tarikh_temu']." ".$row['masa_temu']; ?></td>
-                        <td>
-                            <?php
-                                $services = explode('|||', $row['servis_items']);
-                                foreach ($services as $index => $service) {
-                                $parts = explode('::', $service, 2);
-                                $code = $parts[0];
-                                $name = $parts[1] ?? '';
-                                echo '<span class="service-name notranslate"
-                                translate="no"
-                                data-code="' . htmlspecialchars($code, ENT_QUOTES, 'UTF-8') . '"
-                                data-original="' . htmlspecialchars($name, ENT_QUOTES, 'UTF-8') . '">';
-                                echo htmlspecialchars($name, ENT_QUOTES, 'UTF-8');
-                                echo '</span>';
-                                if ($index < count($services) - 1) {
-                                    echo '<br>';
-                                }
-                            }?>
-                        </td>
-                        <td><?php echo $row['harga'];?></td>
+            <?php if ($_SESSION['peranan'] =="admin"){
+                echo "<th>Nama Pesakit</th>";
+            } ?>
+            <th>Tindakan</th>
+        </tr>
+        <?php
+            while ($row=mysqli_fetch_assoc($result)){
+                $no_janjitemu = "JT".str_pad($row['no_janjitemu'],3,"0",STR_PAD_LEFT);
+                ?>
+                <tr>
+                    <td><?php echo $no_janjitemu; ?></td>
+                    <td><?php echo $row['tarikh_temu']." ".$row['masa_temu']; ?></td>
+<td>
+<?php
+        $services = explode('|||', $row['servis_items']);
+        foreach ($services as $index => $service) {
+        $parts = explode('::', $service, 2);
+        $code = $parts[0];
+        $name = $parts[1] ?? '';
+        echo '<span class="service-name notranslate"
+            translate="no"
+            data-code="' . htmlspecialchars($code, ENT_QUOTES, 'UTF-8') . '"
+            data-original="' . htmlspecialchars($name, ENT_QUOTES, 'UTF-8') . '">';
+        echo htmlspecialchars($name, ENT_QUOTES, 'UTF-8');
+        echo '</span>';
+        if ($index < count($services) - 1) {
+        echo '<br>';
+        }
+}?>
+</td>
+                    <td><?php echo $row['harga'];?></td>
 
-                        <?php
-                        if ($_SESSION['peranan']=="admin"){
-                            echo "<td><span class='notranslate' translate='no'>".$row['nama_pesakit']."</span></td>";
-                        } ?>
-                        <td style="text-align: center;">
-                            <a href="padam.php?no=<?php echo $row['no_janjitemu']; ?>"
+                    <?php
+                    if ($_SESSION['peranan']=="admin"){
+                        echo "<td><span class='notranslate' 
+                        translate='no'>".$row['nama_pesakit']."</span></td>";
+                    } ?>
+                    <td style="text-align: center;">
+                        <a href="padam.php?no=<?php echo $row['no_janjitemu']; ?>"
                             onclick="return confirmDelete();">
-                            <img src='images/delete.png' width='23' height='23' title='Padam'>
+                        <img src='images/delete.png' width='23' height='23' title='Padam'>
                         </a>
                         </td>
                     </tr>

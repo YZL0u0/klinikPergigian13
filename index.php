@@ -99,7 +99,8 @@
         <div class="gtranslate_wrapper"></div>
         <div id="main-container">
             <a href="log_admin.php" id ="btn-admin">
-                <img src="images/admin.png" width="50" height ="57" title="Log Masuk Admin">
+                <img src="images/admin.png" width="50" 
+                height ="57" title="Log Masuk Admin">
             </a>
             <img src="images/Logo.png" width="300" height="200">
             <h2 id="teks-tajuk">Sistem Janji Temu</h2>
@@ -107,13 +108,17 @@
                 <h3 id="teks-log">Log Masuk Pelanggan</h3>
                 <form action="proses_login.php" method="POST">
                     <div id="kotak-input">
-                        <input type="tel" name="no_tel" placeholder="No Telefon (012-XXXXXXX)" 
-                        pattern="[0-9]{3}-[0-9]{7,8}" title="012-3456789 atau 012-34567890" required>
+                        <input type="tel" name="no_tel" 
+                        placeholder="No Telefon (012-XXXXXXX)" 
+                        pattern="[0-9]{3}-[0-9]{7,8}" 
+                        title="012-3456789 atau 012-34567890" required>
                     </div>
-                    <button type="submit" name="btnLog" class="btn btn-login">LOG MASUK</button>
+                    <button type="submit" name="btnLog" 
+                    class="btn btn-login">LOG MASUK</button>
                 </form>
                 <a href="borang_signup.php">
-                    <button type="button" class="btn btn-signup">DAFTAR SEKARANG</button>
+                    <button type="button" class="btn btn-signup">
+                        DAFTAR SEKARANG</button>
                 </a>
             </div>         
         </div>

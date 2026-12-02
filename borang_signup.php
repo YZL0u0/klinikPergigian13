@@ -99,14 +99,19 @@
                 <h3 id="teks-log">Daftar Akaun Baharu</h3>
                 <form action="proses_signup.php" method="POST">
                     <div id="kotak-input">
-                        <input type="tel" name="no_tel" placeholder="No Telefon (012-XXXXXXX)" 
-                        pattern="[0-9]{3}-[0-9]{7,8}" title="012-3456789 atau 012-34567890" required>
-                        <input type ="text" name="nama" placeholder="Nama Penuh" required>
+                        <input type="tel" name="no_tel" 
+                        placeholder="No Telefon (012-XXXXXXX)" 
+                        pattern="[0-9]{3}-[0-9]{7,8}" 
+                        title="012-3456789 atau 012-34567890" required>
+                        <input type ="text" name="nama" 
+                        placeholder="Nama Penuh" required>
                     </div>
-                    <button type="submit" name="btn_daftar" class="btn btn-sign">DAFTAR SEKARANG</button>
+                    <button type="submit" name="btn_daftar" 
+                    class="btn btn-sign">DAFTAR SEKARANG</button>
                 </form>
                 <a href="index.php">
-                    <button type="button" class="btn btn-back">KEMBALI</button>
+                    <button type="button" class="btn btn-back">
+                        KEMBALI</button>
                 </a>
             </div>         
         </div>
