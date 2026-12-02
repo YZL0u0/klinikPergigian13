@@ -138,7 +138,7 @@ const customTranslations = {
 
     "S04": {
         en: "Multiple Fillings",
-        zh: "多颗牙齿补牙"
+        zh: "多处补牙"
     },
 
     "S05": {
@@ -158,7 +158,7 @@ const customTranslations = {
 
     "S08": {
         en: "Deep Cleaning (Per Quadrant)",
-        zh: "深层洗牙（每个象限）"
+        zh: "分区深层清洁"
     },
 
     "S09": {

@@ -2,6 +2,99 @@
 include "header.php";
 include "nav.php";
 include "db_conn.php";
+$customTranslations = [
+
+    "S01" => [
+        "ms" => "Konsultasi",
+        "en" => "Consultation",
+        "zh" => "牙科咨询"
+    ],
+
+    "S02" => [
+        "ms" => "Pembersihan gigi (rutin)",
+        "en" => "Routine Dental Cleaning",
+        "zh" => "常规洗牙"
+    ],
+
+    "S03" => [
+        "ms" => "Tampalan kecil",
+        "en" => "Small Filling",
+        "zh" => "小型补牙"
+    ],
+
+    "S04" => [
+        "ms" => "Beberapa tampalan",
+        "en" => "Multiple Fillings",
+        "zh" => "多处补牙"
+    ],
+
+    "S05" => [
+        "ms" => "Rawatan saluran akar",
+        "en" => "Root Canal Treatment",
+        "zh" => "根管治疗"
+    ],
+
+    "S06" => [
+        "ms" => "Mahkota gigi",
+        "en" => "Dental Crown",
+        "zh" => "牙冠修复"
+    ],
+
+    "S07" => [
+        "ms" => "Rawatan fluorida",
+        "en" => "Fluoride Treatment",
+        "zh" => "氟化物治疗"
+    ],
+
+    "S08" => [
+        "ms" => "Pembersihan mendalam (per quadrant)",
+        "en" => "Deep Cleaning (Per Quadrant)",
+        "zh" => "分区深层洗牙"
+    ],
+
+    "S09" => [
+        "ms" => "Pembersihan mendalam seluruh mulut",
+        "en" => "Full Mouth Deep Cleaning",
+        "zh" => "全口深层洗牙"
+    ],
+
+    "S10" => [
+        "ms" => "Pemutihan gigi",
+        "en" => "Teeth Whitening",
+        "zh" => "牙齿美白"
+    ],
+
+    "S11" => [
+        "ms" => "Pendakap gigi",
+        "en" => "Dental Braces",
+        "zh" => "牙齿矫正器"
+    ],
+
+    "S12" => [
+        "ms" => "Gigi palsu",
+        "en" => "Dentures",
+        "zh" => "假牙"
+    ],
+
+    "S13" => [
+        "ms" => "Cabut gigi (mudah)",
+        "en" => "Simple Tooth Extraction",
+        "zh" => "简单拔牙"
+    ],
+
+    "S14" => [
+        "ms" => "Cabut gigi melalui pembedahan (gigi bongsu)",
+        "en" => "Surgical Tooth Extraction (Wisdom Tooth)",
+        "zh" => "手术拔牙（智齿）"
+    ],
+
+    "S15" => [
+        "ms" => "Implan gigi",
+        "en" => "Dental Implants",
+        "zh" => "种植牙"
+    ]
+
+];
 ?>
 <head>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -78,28 +171,92 @@ include "db_conn.php";
           JOIN pesakit
                 ON janjitemu.no_telefon = pesakit.no_telefon";
     
-    $where ="";
-    if ($_SESSION['peranan']=="pesakit"){
-        $where=" WHERE janjitemu.no_telefon='".$_SESSION['notel']."'";
-    }
-    if (isset($_POST['cari'])&& !empty($_POST['carian'])){
-        if($where==""){
-            $where=" WHERE ";}
-        else{
-            $where .=" AND ";
-        }
-        if ($_POST['kategori']=="tarikh"){
-            $where .="tarikh_temu LIKE '%".$_POST['carian']."%'";
-        }
-        else{
-            $where .="nama_servis LIKE  '%".$_POST['carian']."%'";
-        }
-    }
-    $sql .=$where;
+    $conditions = [];
+$params = [];
 
-    $sql .=" GROUP BY janjitemu.no_janjitemu
-             ORDER BY janjitemu.tarikh_temu";
-    $result =mysqli_query($conn,$sql);
+// 1. Hadkan rekod untuk pesakit yang sedang log masuk
+if ($_SESSION['peranan'] == "pesakit") {
+
+    $conditions[] = "janjitemu.no_telefon = ?";
+    $params[] = $_SESSION['notel'];
+}
+
+// 2. Proses carian
+if (isset($_POST['cari']) && !empty(trim($_POST['carian'] ?? ''))) {
+
+    $carian = trim($_POST['carian']);
+
+    // Carian berdasarkan tarikh
+    if ($_POST['kategori'] == "tarikh") {
+
+        $conditions[] = "janjitemu.tarikh_temu LIKE ?";
+        $params[] = "%" . $carian . "%";
+
+    }
+
+    // Carian berdasarkan servis
+    else if ($_POST['kategori'] == "servis") {
+
+        // Cari nama servis dalam Bahasa Melayu
+        $serviceConditions = ["servis.nama_servis LIKE ?"];
+        $serviceParams = ["%" . $carian . "%"];
+
+        // Semak perkataan dalam English dan Chinese
+        $matchedCodes = [];
+
+        foreach ($customTranslations as $kod => $bahasa) {
+
+            foreach ($bahasa as $perkataan) {
+
+                if (mb_stripos($perkataan, $carian) !== false) {
+
+                    $matchedCodes[] = $kod;
+                    break;
+
+                }
+            }
+        }
+
+        // Jika terjemahan dijumpai, cari menggunakan kod servis
+        if (!empty($matchedCodes)) {
+
+            $placeholders = implode(
+                ",",
+                array_fill(0, count($matchedCodes), "?")
+            );
+
+            $serviceConditions[] =
+                "janjitemu_servis.kod_servis IN ($placeholders)";
+
+            foreach ($matchedCodes as $kod) {
+                $serviceParams[] = $kod;
+            }
+        }
+
+        // Gabungkan semua syarat carian servis
+        $conditions[] = "(" . implode(" OR ", $serviceConditions) . ")";
+
+        $params = array_merge($params, $serviceParams);
+    }
+}
+
+// 3. Gabungkan syarat WHERE
+if (!empty($conditions)) {
+
+    $sql .= " WHERE " . implode(" AND ", $conditions);
+
+}
+
+// 4. Susun rekod
+$sql .= " GROUP BY janjitemu.no_janjitemu
+          ORDER BY janjitemu.tarikh_temu";
+
+// 5. Jalankan SQL menggunakan prepared statement
+$stmt = mysqli_prepare($conn, $sql);
+
+mysqli_stmt_execute($stmt, $params);
+
+$result = mysqli_stmt_get_result($stmt);
 
     if (mysqli_num_rows($result)>0){
         ?>
@@ -118,7 +275,7 @@ include "db_conn.php";
             </tr>
             <?php
                 while ($row=mysqli_fetch_assoc($result)){
-                    $no_janjitemu = "JT".str_pad($row['no_janjitemu'],3,"0",STR_PAD_LEFT)
+                    $no_janjitemu = "JT".str_pad($row['no_janjitemu'],3,"0",STR_PAD_LEFT);
                     ?>
                     <tr>
                         <td><?php echo $no_janjitemu; ?></td>
